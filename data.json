@@ -1,0 +1,24 @@
+{
+  "kasutajad": [
+    { "id": 1, "nimi": "Mari Maasikas", "email": "mari@example.com", "roll": "õpilane" },
+    { "id": 2, "nimi": "Jüri Jõesaar", "email": "jyri@example.com", "roll": "õpetaja" },
+    { "id": 3, "nimi": "Kati Kask", "email": "kati@example.com", "roll": "õpilane" },
+    { "id": 4, "nimi": "Peeter Pärn", "email": "peeter@example.com", "roll": "administraator" }
+  ],
+  "tooted": [
+    { "id": 1, "nimi": "Sülearvuti", "hind": 899, "kategooria": "elektroonika" },
+    { "id": 2, "nimi": "Hiir", "hind": 25, "kategooria": "elektroonika" },
+    { "id": 3, "nimi": "Raamat", "hind": 15, "kategooria": "raamatud" },
+    { "id": 4, "nimi": "Jope", "hind": 59, "kategooria": "riided" }
+  ],
+  "uudised": [
+    { "id": 1, "pealkiri": "JavaScripti kursus algab", "kuupäev": "2026-05-01", "teema": "haridus" },
+    { "id": 2, "pealkiri": "Uus veebirakendus valmis", "kuupäev": "2026-05-05", "teema": "tehnoloogia" },
+    { "id": 3, "pealkiri": "Kevadkontsert tuleb", "kuupäev": "2026-05-10", "teema": "kultuur" }
+  ],
+  "raamatud": [
+    { "id": 1, "pealkiri": "JavaScript: The Good Parts", "autor": "Douglas Crockford", "aasta": 2008 },
+    { "id": 2, "pealkiri": "Eloquent JavaScript", "autor": "Marijn Haverbeke", "aasta": 2018 },
+    { "id": 3, "pealkiri": "You Don't Know JS", "autor": "Kyle Simpson", "aasta": 2015 }
+  ]
+}

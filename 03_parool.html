@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>3. Parooli tugevuse kontrollija</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; text-align: center; }
+    .sisestus-rida { display: flex; gap: 6px; align-items: center; justify-content: center; }
+    .sisestus-rida input { flex: 1; padding: 12px; font-size: 16px; border-radius: 6px; border: 1px solid #ccc; }
+    .sisestus-rida button { padding: 12px; font-size: 16px; border: none; border-radius: 6px; cursor: pointer; background: #eee; }
+    .sisestus-rida button:hover { background: #ddd; }
+    #tugevus { margin-top: 20px; padding: 15px; border-radius: 8px; font-size: 24px; font-weight: bold; transition: all 0.3s; }
+    .nork { background: #fadbd8; color: #e74c3c; }
+    .keskmine { background: #fef9e7; color: #f39c12; }
+    .hea { background: #d6eaf8; color: #2980b9; }
+    .tugev { background: #d5f5e3; color: #27ae60; }
+    .tagasi { display: inline-block; margin-top: 30px; color: #3498db; text-decoration: none; }
+    ul { text-align: left; display: inline-block; margin-top: 10px; padding-left: 20px; list-style: none; }
+    ul li { padding: 4px 0; font-size: 15px; }
+    li.ok { color: #27ae60; }
+    li.puudu { color: #e74c3c; }
+    #tugevus-skaala { margin-top: 10px; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
+    #tugevus-skaala-sisemine { height: 100%; width: 0%; border-radius: 3px; transition: all 0.3s; }
+    .dm { position:fixed;top:12px;right:12px;z-index:999;padding:6px 14px;border:2px solid #3498db;background:#fff;color:#3498db;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:0.2s; }
+    .dm:hover { background:#3498db;color:#fff; }
+    body.dark { background:#1a1a2e!important;color:#fff!important; }
+    body.dark .dm { border-color:#85c1e9;color:#85c1e9;background:transparent; }
+    body.dark .dm:hover { background:#85c1e9;color:#1a1a2e; }
+    body.dark input,body.dark select,body.dark textarea,body.dark button:not(.dm) { background:#2a2a3e!important;color:#fff!important;border-color:#666!important; }
+    body.dark th { background:#0d0d1a!important;color:#e8e8f0!important; }
+    body.dark td,body.dark table,body.dark tr { border-color:#444!important; }
+    body.dark a.tagasi { color:#85c1e9!important; }
+  </style>
+</head>
+<body>
+  <h1>Parooli tugevuse kontroll</h1>
+  <div class="sisestus-rida">
+    <input type="password" id="parool" placeholder="Sisesta parool" />
+    <button id="toggleNupp">👁️</button>
+  </div>
+  <div id="tugevus-skaala"><div id="tugevus-skaala-sisemine"></div></div>
+  <div id="tugevus">Sisesta parool</div>
+  <ul id="nouded">
+    <li id="npikkus">✗ Vähemalt 8 tähemärki</li>
+    <li id="nnumber">✗ Sisaldab numbrit</li>
+    <li id="nsuur">✗ Sisaldab suurtähte</li>
+    <li id="neri">✗ Sisaldab erimärki (!@#$%^&*)</li>
+  </ul>
+  <button class="dm" id="dmToggle">🌙</button>
+  <a href="index.html" class="tagasi">← Tagasi</a>
+
+  <script>
+    (function(){var b=document.body;try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');if(s.teema==='tume')b.classList.add('dark');}catch(e){}document.getElementById('dmToggle').addEventListener('click',function(){b.classList.toggle('dark');try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');s.teema=b.classList.contains('dark')?'tume':'hele';localStorage.setItem('kujundus',JSON.stringify(s));}catch(e){}});})();
+  </script>
+  <script>
+    const paroolSisend = document.querySelector('#parool');
+    const tugevusDiv = document.querySelector('#tugevus');
+    const skaala = document.querySelector('#tugevus-skaala-sisemine');
+    const toggleNupp = document.querySelector('#toggleNupp');
+
+    toggleNupp.addEventListener('click', function() {
+      if (paroolSisend.type === 'password') {
+        paroolSisend.type = 'text';
+        toggleNupp.textContent = '🙈';
+      } else {
+        paroolSisend.type = 'password';
+        toggleNupp.textContent = '👁️';
+      }
+    });
+
+    paroolSisend.addEventListener('input', function() {
+      const p = paroolSisend.value;
+      const pikkusOk = p.length >= 8;
+      const numberOk = /\d/.test(p);
+      const suurOk = /[A-Z]/.test(p);
+      const eriOk = /[!@#$%^&*(),.?":{}|<>]/.test(p);
+
+      document.querySelector('#npikkus').textContent = (pikkusOk ? '✓' : '✗') + ' Vähemalt 8 tähemärki';
+      document.querySelector('#npikkus').className = pikkusOk ? 'ok' : 'puudu';
+      document.querySelector('#nnumber').textContent = (numberOk ? '✓' : '✗') + ' Sisaldab numbrit';
+      document.querySelector('#nnumber').className = numberOk ? 'ok' : 'puudu';
+      document.querySelector('#nsuur').textContent = (suurOk ? '✓' : '✗') + ' Sisaldab suurtähte';
+      document.querySelector('#nsuur').className = suurOk ? 'ok' : 'puudu';
+      document.querySelector('#neri').textContent = (eriOk ? '✓' : '✗') + ' Sisaldab erimärki (!@#$%^&*)';
+      document.querySelector('#neri').className = eriOk ? 'ok' : 'puudu';
+
+      const tugevus = pikkusOk + numberOk + suurOk + eriOk;
+      const protsent = (tugevus / 4) * 100;
+
+      if (p.length === 0) {
+        tugevusDiv.textContent = 'Sisesta parool';
+        tugevusDiv.className = '';
+        skaala.style.width = '0%';
+        skaala.style.background = '#eee';
+        return;
+      }
+
+      if (tugevus <= 1) {
+        tugevusDiv.textContent = 'Nõrk';
+        tugevusDiv.className = 'nork';
+        skaala.style.background = '#e74c3c';
+      } else if (tugevus === 2) {
+        tugevusDiv.textContent = 'Keskmine';
+        tugevusDiv.className = 'keskmine';
+        skaala.style.background = '#f39c12';
+      } else if (tugevus === 3) {
+        tugevusDiv.textContent = 'Hea';
+        tugevusDiv.className = 'hea';
+        skaala.style.background = '#2980b9';
+      } else {
+        tugevusDiv.textContent = 'Tugev';
+        tugevusDiv.className = 'tugev';
+        skaala.style.background = '#27ae60';
+      }
+      skaala.style.width = protsent + '%';
+    });
+  </script>
+</body>
+</html>

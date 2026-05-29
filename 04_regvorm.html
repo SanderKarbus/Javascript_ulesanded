@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>4. Registreerimisvorm</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; }
+    h1 { text-align: center; }
+    .väli { margin: 12px 0; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; }
+    input { width: 100%; padding: 10px; font-size: 16px; border: 2px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+    input.vigane { border-color: #e74c3c; }
+    input.korrektne { border-color: #27ae60; }
+    .viga { color: #e74c3c; font-size: 13px; margin-top: 2px; display: none; }
+    button { width: 100%; padding: 12px; font-size: 18px; background: #2ecc71; color: white; border: none; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+    button:hover { background: #27ae60; }
+    #teade { text-align: center; margin-top: 15px; padding: 10px; border-radius: 6px; display: none; }
+    .tagasi { display: block; text-align: center; margin-top: 20px; color: #3498db; text-decoration: none; }
+    .dm { position:fixed;top:12px;right:12px;z-index:999;padding:6px 14px;border:2px solid #3498db;background:#fff;color:#3498db;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:0.2s; }
+    .dm:hover { background:#3498db;color:#fff; }
+    body.dark { background:#1a1a2e!important;color:#fff!important; }
+    body.dark .dm { border-color:#85c1e9;color:#85c1e9;background:transparent; }
+    body.dark .dm:hover { background:#85c1e9;color:#1a1a2e; }
+    body.dark input,body.dark select,body.dark textarea,body.dark button:not(.dm) { background:#2a2a3e!important;color:#fff!important;border-color:#666!important; }
+    body.dark th { background:#0d0d1a!important;color:#e8e8f0!important; }
+    body.dark td,body.dark table,body.dark tr { border-color:#444!important; }
+    body.dark a.tagasi { color:#85c1e9!important; }
+  </style>
+</head>
+<body>
+  <h1>Registreerimine</h1>
+  <div class="väli">
+    <label>Nimi</label>
+    <input type="text" id="nimi" placeholder="Sinu nimi" />
+    <div class="viga" id="v-nimi">Nimi on kohustuslik</div>
+  </div>
+  <div class="väli">
+    <label>E-post</label>
+    <input type="text" id="email" placeholder="email@example.com" />
+    <div class="viga" id="v-email">E-post peab sisaldama @-märki</div>
+  </div>
+  <div class="väli">
+    <label>Vanus</label>
+    <input type="number" id="vanus" placeholder="Sinu vanus" />
+    <div class="viga" id="v-vanus">Vanus peab olema vähemalt 13</div>
+  </div>
+  <div class="väli">
+    <label>Parool</label>
+    <input type="password" id="parool" placeholder="Parool" />
+    <div class="viga" id="v-parool">Parool on kohustuslik</div>
+  </div>
+  <div class="väli">
+    <label>Parooli kordus</label>
+    <input type="password" id="parool2" placeholder="Parool uuesti" />
+    <div class="viga" id="v-parool2">Paroolid ei kattu</div>
+  </div>
+  <button id="registreeri">Registreeri</button>
+  <div id="teade"></div>
+  <button class="dm" id="dmToggle">🌙</button>
+  <a href="index.html" class="tagasi">← Tagasi</a>
+
+  <script>
+    (function(){var b=document.body;try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');if(s.teema==='tume')b.classList.add('dark');}catch(e){}document.getElementById('dmToggle').addEventListener('click',function(){b.classList.toggle('dark');try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');s.teema=b.classList.contains('dark')?'tume':'hele';localStorage.setItem('kujundus',JSON.stringify(s));}catch(e){}});})();
+  </script>
+  <script>
+    const valjad = ['nimi', 'email', 'vanus', 'parool', 'parool2'];
+    const nupp = document.querySelector('#registreeri');
+    const teade = document.querySelector('#teade');
+
+    function naitaViga(id, nayta) {
+      const el = document.querySelector('#' + id);
+      document.querySelector('#v-' + id).style.display = nayta ? 'block' : 'none';
+      el.className = nayta ? 'vigane' : 'korrektne';
+    }
+
+    nupp.addEventListener('click', function() {
+      let korras = true;
+
+      valjad.forEach(function(id) {
+        const el = document.querySelector('#' + id);
+        document.querySelector('#v-' + id).style.display = 'none';
+        el.className = '';
+      });
+      teade.style.display = 'none';
+
+      const nimi = document.querySelector('#nimi').value.trim();
+      if (nimi === '') { naitaViga('nimi', true); korras = false; }
+
+      const email = document.querySelector('#email').value.trim();
+      if (email.indexOf('@') === -1) { naitaViga('email', true); korras = false; }
+
+      const vanus = Number(document.querySelector('#vanus').value);
+      if (vanus < 13 || document.querySelector('#vanus').value === '') { naitaViga('vanus', true); korras = false; }
+
+      const parool = document.querySelector('#parool').value;
+      if (parool === '') { naitaViga('parool', true); korras = false; }
+
+      const parool2 = document.querySelector('#parool2').value;
+      if (parool !== parool2) { naitaViga('parool2', true); korras = false; }
+
+      if (korras) {
+        teade.textContent = 'Registreerimine õnnestus! Tere tulemast, ' + nimi + '!';
+        teade.style.display = 'block';
+        teade.style.background = '#d5f5e3';
+        teade.style.color = '#27ae60';
+      }
+    });
+  </script>
+</body>
+</html>

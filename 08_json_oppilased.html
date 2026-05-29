@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>8. JSON-andmete kuvamine</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; }
+    h1 { text-align: center; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #ddd; }
+    th { background: #3498db; color: white; }
+    tr:hover { background: #f5f5f5; }
+    .heade-hinne { background: #d5f5e3; }
+    #keskmine { text-align: center; font-size: 18px; padding: 10px; background: #fef9e7; border-radius: 6px; }
+    .tagasi { display: block; text-align: center; margin-top: 25px; color: #3498db; text-decoration: none; }
+    .filter-btn { padding: 8px 16px; margin: 4px; border: 1px solid #3498db; background: white; color: #3498db; border-radius: 6px; cursor: pointer; }
+    .filter-btn.aktiivne { background: #3498db; color: white; }
+    .dm { position:fixed;top:12px;right:12px;z-index:999;padding:6px 14px;border:2px solid #3498db;background:#fff;color:#3498db;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:0.2s; }
+    .dm:hover { background:#3498db;color:#fff; }
+    body.dark { background:#1a1a2e!important;color:#fff!important; }
+    body.dark .dm { border-color:#85c1e9;color:#85c1e9;background:transparent; }
+    body.dark .dm:hover { background:#85c1e9;color:#1a1a2e; }
+    body.dark input,body.dark select,body.dark textarea,body.dark button:not(.dm) { background:#2a2a3e!important;color:#fff!important;border-color:#666!important; }
+    body.dark th { background:#0d0d1a!important;color:#e8e8f0!important; }
+    body.dark td,body.dark table,body.dark tr { border-color:#444!important; }
+    body.dark a.tagasi { color:#85c1e9!important; }
+    body.dark .heade-hinne { background:rgba(46,204,113,0.15)!important; }
+    body.dark #keskmine { background:rgba(255,255,255,0.05)!important; }
+    body.dark tr:hover { background:rgba(255,255,255,0.05)!important; }
+    body.dark .filter-btn { background:transparent!important;border-color:#85c1e9!important;color:#85c1e9!important; }
+    body.dark .filter-btn.aktiivne { background:#85c1e9!important;color:#1a1a2e!important; }
+  </style>
+</head>
+<body>
+  <h1>Õpilaste nimekiri</h1>
+  <div style="text-align: center; margin-bottom: 10px;">
+    <button class="filter-btn aktiivne" data-filter="kõik">Kõik</button>
+    <button class="filter-btn" data-filter="4+">Hinne ≥ 4</button>
+  </div>
+  <table>
+    <thead><tr><th>Nimi</th><th>Hinne</th></tr></thead>
+    <tbody id="tabeliKeha"></tbody>
+  </table>
+  <div id="keskmine"></div>
+  <button class="dm" id="dmToggle">🌙</button>
+  <a href="index.html" class="tagasi">← Tagasi</a>
+
+  <script>
+    (function(){var b=document.body;try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');if(s.teema==='tume')b.classList.add('dark');}catch(e){}document.getElementById('dmToggle').addEventListener('click',function(){b.classList.toggle('dark');try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');s.teema=b.classList.contains('dark')?'tume':'hele';localStorage.setItem('kujundus',JSON.stringify(s));}catch(e){}});})();
+  </script>
+  <script>
+    const students = [
+      { name: 'Mari', grade: 5 },
+      { name: 'Jüri', grade: 3 },
+      { name: 'Kati', grade: 4 },
+      { name: 'Peeter', grade: 2 },
+      { name: 'Anna', grade: 5 },
+      { name: 'Toomas', grade: 4 }
+    ];
+
+    let filter = 'kõik';
+    const tbody = document.querySelector('#tabeliKeha');
+    const keskmineDiv = document.querySelector('#keskmine');
+
+    function kuva() {
+      const filtreeritud = filter === '4+'
+        ? students.filter(function(s) { return s.grade >= 4; })
+        : students;
+
+      tbody.innerHTML = '';
+      filtreeritud.forEach(function(s) {
+        const tr = document.createElement('tr');
+        tr.className = s.grade >= 4 ? 'heade-hinne' : '';
+        tr.innerHTML = '<td>' + s.name + '</td><td>' + s.grade + '</td>';
+        tbody.appendChild(tr);
+      });
+
+      const sum = filtreeritud.reduce(function(acc, s) { return acc + s.grade; }, 0);
+      const avg = filtreeritud.length > 0 ? (sum / filtreeritud.length) : 0;
+      keskmineDiv.textContent = 'Keskmine hinne: ' + avg.toFixed(1) + ' ('
+        + filtreeritud.length + ' õpilast)';
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.filter-btn').forEach(function(b) { b.className = 'filter-btn'; });
+        btn.className = 'filter-btn aktiivne';
+        filter = btn.getAttribute('data-filter');
+        kuva();
+      });
+    });
+
+    kuva();
+  </script>
+</body>
+</html>

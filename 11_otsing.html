@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>11. Otsing ja filtreerimine</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; max-width: 800px; margin: 30px auto; padding: 20px; }
+    h1 { text-align: center; }
+    .kontrollid { display: flex; gap: 10px; flex-wrap: wrap; margin: 15px 0; align-items: center; background: #f0f8ff; padding: 15px; border-radius: 8px; }
+    .kontrollid input, .kontrollid select { padding: 9px 12px; font-size: 15px; border: 2px solid #ddd; border-radius: 6px; }
+    .kontrollid input { flex: 1; min-width: 160px; }
+    .kontrollid label { font-weight: 600; font-size: 14px; }
+    #tooted { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 10px; }
+    .toode { background: #f9f9f9; border-radius: 8px; padding: 15px; border-left: 4px solid #3498db; transition: 0.15s; }
+    .toode:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .toode h3 { margin: 0 0 6px 0; font-size: 16px; }
+    .toode .hind { font-size: 22px; font-weight: bold; color: #27ae60; }
+    .toode .kategooria { font-size: 12px; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    #tulemusteArv { text-align: center; color: #555; margin: 10px; font-size: 14px; }
+    .tyhja-pilt { text-align: center; padding: 40px; color: #666; font-size: 18px; }
+    .taasta-nupp { text-align: center; margin: 10px 0; }
+    .taasta-nupp button { padding: 6px 14px; border: 1px solid #3498db; background: white; color: #3498db; border-radius: 6px; cursor: pointer; font-size: 13px; }
+    .taasta-nupp button:hover { background: #3498db; color: white; }
+    .dm { position:fixed;top:12px;right:12px;z-index:999;padding:6px 14px;border:2px solid #3498db;background:#fff;color:#3498db;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:0.2s; }
+    .dm:hover { background:#3498db;color:#fff; }
+    body.dark { background:#1a1a2e!important;color:#fff!important; }
+    body.dark .dm { border-color:#85c1e9;color:#85c1e9;background:transparent; }
+    body.dark .dm:hover { background:#85c1e9;color:#1a1a2e; }
+    body.dark input,body.dark select,body.dark textarea,body.dark button:not(.dm) { background:#2a2a3e!important;color:#fff!important;border-color:#666!important; }
+    body.dark th { background:#0d0d1a!important;color:#e8e8f0!important; }
+    body.dark td,body.dark table,body.dark tr { border-color:#444!important; }
+    body.dark a.tagasi { color:#85c1e9!important; }
+    body.dark .toode { background:rgba(255,255,255,0.05)!important;border-left-color:#85c1e9!important; }
+    body.dark .toode .kategooria { color:#999!important; }
+    body.dark #tulemusteArv { color:#bbb!important; }
+    body.dark .tyhja-pilt { color:#999!important; }
+    body.dark .toode .hind { color:#2ecc71!important; }
+    body.dark .kontrollid { background:rgba(255,255,255,0.03)!important; }
+  </style>
+</head>
+<body>
+  <h1>🛍️ Tooteotsing</h1>
+  <div class="kontrollid">
+    <label>Otsi:</label>
+    <input type="text" id="otsing" placeholder="näiteks: sülearvuti, hiir, jope..." />
+    <label>Kategooria:</label>
+    <select id="kategooria">
+      <option value="kõik">Kõik kategooriad</option>
+    </select>
+    <label>Sorteeri:</label>
+    <select id="sort">
+      <option value="nimi">Nimi</option>
+      <option value="hind-kasvav">Hind (kasvav)</option>
+      <option value="hind-kahanev">Hind (kahanev)</option>
+    </select>
+  </div>
+  <div class="taasta-nupp"><button id="taasta">🔄 Taasta vaikeseaded</button></div>
+  <div id="tooted"></div>
+  <div id="tulemusteArv"></div>
+  <button class="dm" id="dmToggle">🌙</button>
+  <a href="index.html" class="tagasi">← Tagasi</a>
+
+  <script>
+    (function(){var b=document.body;try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');if(s.teema==='tume')b.classList.add('dark');}catch(e){}document.getElementById('dmToggle').addEventListener('click',function(){b.classList.toggle('dark');try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');s.teema=b.classList.contains('dark')?'tume':'hele';localStorage.setItem('kujundus',JSON.stringify(s));}catch(e){}});})();
+  </script>
+  <script>
+    var tooted = [];
+
+    var varuTooted = [
+      { "id": 1, "nimi": "Sülearvuti", "hind": 899, "kategooria": "elektroonika" },
+      { "id": 2, "nimi": "Hiir", "hind": 25, "kategooria": "elektroonika" },
+      { "id": 3, "nimi": "Klaviatuur", "hind": 45, "kategooria": "elektroonika" },
+      { "id": 4, "nimi": "Monitor", "hind": 299, "kategooria": "elektroonika" },
+      { "id": 5, "nimi": "JavaScript raamat", "hind": 35, "kategooria": "raamatud" },
+      { "id": 6, "nimi": "HTML ja CSS raamat", "hind": 28, "kategooria": "raamatud" },
+      { "id": 7, "nimi": "T-särk", "hind": 19, "kategooria": "riided" },
+      { "id": 8, "nimi": "Jope", "hind": 59, "kategooria": "riided" },
+      { "id": 9, "nimi": "Müts", "hind": 12, "kategooria": "riided" },
+      { "id": 10, "nimi": "Kõrvaklapid", "hind": 89, "kategooria": "elektroonika" }
+    ];
+
+    function taidaKategooriad() {
+      var kateList = [];
+      tooted.forEach(function(t) {
+        if (kateList.indexOf(t.kategooria) === -1) kateList.push(t.kategooria);
+      });
+      var valik = document.querySelector('#kategooria');
+      valik.innerHTML = '<option value="kõik">Kõik kategooriad</option>';
+      kateList.forEach(function(k) {
+        var opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = k.charAt(0).toUpperCase() + k.slice(1);
+        valik.appendChild(opt);
+      });
+    }
+
+    function kuva() {
+      var otsingSona = document.querySelector('#otsing').value.toLowerCase();
+      var kategooria = document.querySelector('#kategooria').value;
+      var sort = document.querySelector('#sort').value;
+
+      var filtreeritud = tooted.filter(function(t) {
+        var nimiSobib = t.nimi.toLowerCase().indexOf(otsingSona) !== -1;
+        var kateSobib = kategooria === 'kõik' || t.kategooria === kategooria;
+        return nimiSobib && kateSobib;
+      });
+
+      if (sort === 'nimi') {
+        filtreeritud.sort(function(a, b) { return a.nimi.localeCompare(b.nimi); });
+      } else if (sort === 'hind-kasvav') {
+        filtreeritud.sort(function(a, b) { return a.hind - b.hind; });
+      } else if (sort === 'hind-kahanev') {
+        filtreeritud.sort(function(a, b) { return b.hind - a.hind; });
+      }
+
+      var konteiner = document.querySelector('#tooted');
+      konteiner.innerHTML = '';
+
+      if (filtreeritud.length === 0) {
+        konteiner.innerHTML = '<div class="tyhja-pilt">😕 Ühtegi toodet ei leitud.<br>Proovi otsingut muuta.</div>';
+      } else {
+        filtreeritud.forEach(function(t) {
+          var div = document.createElement('div');
+          div.className = 'toode';
+          div.innerHTML = '<div class="kategooria">' + t.kategooria + '</div><h3>' + t.nimi + '</h3><div class="hind">' + t.hind + ' €</div>';
+          konteiner.appendChild(div);
+        });
+      }
+
+      document.querySelector('#tulemusteArv').textContent = 'Leiti ' + filtreeritud.length + ' toodet ' + tooted.length + '-st';
+    }
+
+    fetch('tooted.json')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        tooted = data;
+        taidaKategooriad();
+        kuva();
+      })
+      .catch(function() {
+        tooted = varuTooted;
+        taidaKategooriad();
+        kuva();
+      });
+
+    document.querySelector('#otsing').addEventListener('input', kuva);
+    document.querySelector('#kategooria').addEventListener('change', kuva);
+    document.querySelector('#sort').addEventListener('change', kuva);
+
+    document.querySelector('#taasta').addEventListener('click', function() {
+      document.querySelector('#otsing').value = '';
+      document.querySelector('#kategooria').value = 'kõik';
+      document.querySelector('#sort').value = 'nimi';
+      kuva();
+    });
+  </script>
+</body>
+</html>

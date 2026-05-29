@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>13. Lõpuülesanne: Õpilaste hinnete haldur</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; max-width: 900px; margin: 20px auto; padding: 20px; background: #f0f4f8; }
+    h1 { text-align: center; color: #2c3e50; margin-bottom: 25px; }
+    .paan { background: white; border-radius: 10px; padding: 20px; margin: 12px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .paan-pealkiri { font-size: 16px; font-weight: 700; color: #2c3e50; margin: 0 0 12px 0; padding-bottom: 8px; border-bottom: 2px solid #eee; display: flex; align-items: center; gap: 8px; }
+    .vorm-rida { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .vorm-rida input, .vorm-rida select { padding: 9px 14px; font-size: 15px; border: 2px solid #ddd; border-radius: 6px; }
+    .vorm-rida input { flex: 1; min-width: 140px; }
+    .vorm-rida input:focus { border-color: #3498db; outline: none; }
+    button { padding: 9px 20px; font-size: 14px; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; transition: 0.15s; }
+    button:hover { transform: translateY(-1px); }
+    .btn-primary { background: #3498db; color: white; }
+    .btn-success { background: #2ecc71; color: white; }
+    .btn-danger { background: #e74c3c; color: white; }
+    .btn-small { padding: 4px 10px; font-size: 12px; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #2c3e50; color: white; font-weight: 600; font-size: 13px; letter-spacing: 0.5px; }
+    tr:hover { background: #f0f8ff; }
+    .positiivne { background: #d5f5e3 !important; }
+    .negatiivne { background: #fadbd8 !important; }
+    .keskmine-row td { background: #fef9e7 !important; font-weight: 700; border-top: 2px solid #f39c12; }
+
+    .margis { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+    .margis-pos { background: #d5f5e3; color: #27ae60; }
+    .margis-neg { background: #fadbd8; color: #e74c3c; }
+
+    .viga { color: #e74c3c; font-size: 13px; margin-top: 6px; display: none; }
+    .teade { padding: 12px 16px; border-radius: 6px; margin: 8px 0; display: none; }
+    .teade-ok { background: #d5f5e3; color: #27ae60; display: block; }
+    .teade-info { background: #d6eaf8; color: #2980b9; display: block; }
+
+    .tyhi { text-align: center; padding: 30px; color: #666; }
+    .laadimine { text-align: center; color: #666; padding: 40px; font-size: 16px; }
+
+    .opperatsioon-nupud { display: flex; gap: 4px; }
+    .opperatsioon-nupud button { padding: 3px 8px; font-size: 13px; border-radius: 4px; }
+
+    .tagasi { display: block; text-align: center; margin-top: 30px; color: #3498db; text-decoration: none; font-size: 14px; }
+
+    @media (max-width: 600px) {
+      .vorm-rida { flex-direction: column; }
+      .vorm-rida input { width: 100%; }
+    }
+    .dm { position:fixed;top:12px;right:12px;z-index:999;padding:6px 14px;border:2px solid #3498db;background:#fff;color:#3498db;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:0.2s; }
+    .dm:hover { background:#3498db;color:#fff; }
+    body.dark { background:#1a1a2e!important;color:#fff!important; }
+    body.dark .dm { border-color:#85c1e9;color:#85c1e9;background:transparent; }
+    body.dark .dm:hover { background:#85c1e9;color:#1a1a2e; }
+    body.dark input,body.dark select,body.dark textarea,body.dark button:not(.dm) { background:#2a2a3e!important;color:#fff!important;border-color:#666!important; }
+    body.dark th { background:#0d0d1a!important;color:#e8e8f0!important; }
+    body.dark td,body.dark table,body.dark tr { border-color:#444!important; }
+    body.dark a.tagasi { color:#85c1e9!important; }
+    body.dark .paan { background:rgba(255,255,255,0.04)!important; }
+    body.dark .paan-pealkiri { border-color:#555!important; }
+    body.dark .positiivne { background:rgba(46,204,113,0.12)!important; }
+    body.dark .negatiivne { background:rgba(231,76,60,0.12)!important; }
+    body.dark .keskmine-row td { background:rgba(243,156,18,0.12)!important; }
+    body.dark .tyhi { color:#999!important; }
+    body.dark .laadimine { color:#bbb!important; }
+    body.dark #kokkuInfo { color:#999!important; }
+  </style>
+</head>
+<body>
+  <h1>📚 Õpilaste hinnete haldur</h1>
+
+  <div class="laadimine" id="laadimine">⏳ Laen õpilaste andmeid...</div>
+
+  <div id="sisu" style="display:none;">
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+      <div class="paan" style="flex: 1; min-width: 250px;">
+        <div class="paan-pealkiri">➕ Lisa õpilane</div>
+        <div class="vorm-rida">
+          <input type="text" id="uusNimi" placeholder="Õpilase nimi" />
+          <button class="btn-success" id="lisaOppilane">Lisa</button>
+        </div>
+        <div class="viga" id="v-uusNimi">Nimi on kohustuslik</div>
+      </div>
+      <div class="paan" style="flex: 1; min-width: 280px;">
+        <div class="paan-pealkiri">📝 Lisa hinne</div>
+        <div class="vorm-rida">
+          <select id="oppilaseValik" style="min-width:120px;"></select>
+          <input type="number" id="hinneSisend" min="1" max="5" placeholder="1-5" style="width:70px;flex:none;" />
+          <button class="btn-primary" id="lisaHinne">Lisa hinne</button>
+        </div>
+        <div class="viga" id="v-hinne">Vali õpilane ja sisesta hinne (1-5)</div>
+      </div>
+    </div>
+
+    <div class="paan">
+      <div class="paan-pealkiri">📋 Õpilaste nimekiri <span id="kokkuInfo" style="font-weight:400;font-size:13px;color:#555;"></span></div>
+      <div id="tabeliKonteiner"></div>
+    </div>
+  </div>
+
+  <button class="dm" id="dmToggle">🌙</button>
+  <a href="index.html" class="tagasi">← Tagasi</a>
+
+  <script>
+    (function(){var b=document.body;try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');if(s.teema==='tume')b.classList.add('dark');}catch(e){}document.getElementById('dmToggle').addEventListener('click',function(){b.classList.toggle('dark');try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');s.teema=b.classList.contains('dark')?'tume':'hele';localStorage.setItem('kujundus',JSON.stringify(s));}catch(e){}});})();
+  </script>
+  <script>
+    var oppilased = [];
+    var varuOppilased = [
+      { name: 'Mari Maasikas', grades: [5, 4, 5, 3] },
+      { name: 'Jüri Jõesaar', grades: [3, 2, 4, 3] },
+      { name: 'Kati Kask', grades: [5, 5, 4, 5] },
+      { name: 'Peeter Pärn', grades: [2, 3, 2] },
+      { name: 'Anna Ader', grades: [4, 5, 4, 4, 5] }
+    ];
+
+    function laadiFailist() {
+      fetch('students.json')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          oppilased = data;
+          laadiSalvestatud();
+          kuva();
+        })
+        .catch(function() {
+          laadiSalvestatud();
+          if (oppilased.length === 0) oppilased = JSON.parse(JSON.stringify(varuOppilased));
+          kuva();
+        });
+    }
+
+    function laadiSalvestatud() {
+      var info = localStorage.getItem('oppilased');
+      if (info) {
+        try {
+          var s = JSON.parse(info);
+          if (s.length > 0) oppilased = s;
+        } catch(e) {}
+      }
+    }
+
+    function salvesta() { localStorage.setItem('oppilased', JSON.stringify(oppilased)); }
+
+    function uuendaValik() {
+      var select = document.querySelector('#oppilaseValik');
+      select.innerHTML = '';
+      oppilased.forEach(function(o, i) {
+        var opt = document.createElement('option');
+        opt.value = i;
+        var keskmine = o.grades.length > 0
+          ? (o.grades.reduce(function(a,b){return a+b;},0) / o.grades.length).toFixed(1)
+          : '-';
+        opt.textContent = (i+1) + '. ' + o.name + ' (ø ' + keskmine + ')';
+        select.appendChild(opt);
+      });
+    }
+
+    function kuva() {
+      document.querySelector('#laadimine').style.display = 'none';
+      document.querySelector('#sisu').style.display = 'block';
+      uuendaValik();
+
+      var konteiner = document.querySelector('#tabeliKonteiner');
+      konteiner.innerHTML = '';
+
+      if (oppilased.length === 0) {
+        konteiner.innerHTML = '<div class="tyhi">😕 Ühtegi õpilast pole. Lisa esimene õpilane!</div>';
+        document.querySelector('#kokkuInfo').textContent = '';
+        return;
+      }
+
+      var html = '<table><thead><tr><th>#</th><th>Nimi</th><th>Hinded</th><th>Keskmine</th><th>Status</th><th></th></tr></thead><tbody>';
+      oppilased.forEach(function(o, i) {
+        var sum = o.grades.reduce(function(a,b){ return a+b; }, 0);
+        var avg = o.grades.length > 0 ? (sum / o.grades.length) : 0;
+        var pos = avg >= 3.5;
+        var posText = pos ? 'Positiivne' : 'Negatiivne';
+        var posClass = pos ? 'margis-pos' : 'margis-neg';
+
+        html += '<tr class="' + (pos ? 'positiivne' : 'negatiivne') + '">';
+        html += '<td>' + (i+1) + '</td>';
+        html += '<td><strong>' + o.name + '</strong></td>';
+        html += '<td>' + (o.grades.length > 0 ? o.grades.join(', ') : '<span style="color:#888;">—</span>') + '</td>';
+        html += '<td><strong>' + avg.toFixed(1) + '</strong></td>';
+        html += '<td><span class="margis ' + posClass + '">' + posText + '</span></td>';
+        html += '<td>';
+        html += '<div class="opperatsioon-nupud">';
+        html += '<button class="btn-danger btn-small" onclick="eemaldaOppilane(' + i + ')" title="Kustuta õpilane">🗑️</button>';
+        if (o.grades.length > 0) html += '<button class="btn-small" style="background:#fee;" onclick="eemaldaHinne(' + i + ')" title="Eemalda viimane hinne">↩️</button>';
+        html += '</div>';
+        html += '</td>';
+        html += '</tr>';
+      });
+
+      var kokkuSum = 0, kokkuN = 0;
+      oppilased.forEach(function(o) { o.grades.forEach(function(h) { kokkuSum += h; kokkuN++; }); });
+      var kokkuKeskmine = kokkuN > 0 ? kokkuSum / kokkuN : 0;
+
+      html += '<tr class="keskmine-row"><td colspan="2"><strong>KOKKU</strong></td><td><strong>' + kokkuN + ' hinnet</strong></td><td><strong>' + kokkuKeskmine.toFixed(1) + '</strong></td><td colspan="2"></td></tr>';
+      html += '</tbody></table>';
+      konteiner.innerHTML = html;
+      document.querySelector('#kokkuInfo').textContent = '— ' + oppilased.length + ' õpilast, ' + kokkuN + ' hinnet';
+    }
+
+    function eemaldaOppilane(idx) {
+      if (!confirm('Kas oled kindel, et soovid kustutada "' + oppilased[idx].name + '"?')) return;
+      oppilased.splice(idx, 1);
+      salvesta();
+      kuva();
+    }
+
+    function eemaldaHinne(idx) {
+      if (oppilased[idx].grades.length === 0) return;
+      oppilased[idx].grades.pop();
+      salvesta();
+      kuva();
+    }
+
+    document.querySelector('#lisaOppilane').addEventListener('click', function() {
+      var nimi = document.querySelector('#uusNimi').value.trim();
+      if (nimi === '') { document.querySelector('#v-uusNimi').style.display = 'block'; return; }
+      document.querySelector('#v-uusNimi').style.display = 'none';
+      oppilased.push({ name: nimi, grades: [] });
+      document.querySelector('#uusNimi').value = '';
+      salvesta();
+      kuva();
+    });
+
+    document.querySelector('#lisaHinne').addEventListener('click', function() {
+      var valik = document.querySelector('#oppilaseValik');
+      var hinne = Number(document.querySelector('#hinneSisend').value);
+      if (valik.value === '' || hinne < 1 || hinne > 5 || isNaN(hinne)) {
+        document.querySelector('#v-hinne').style.display = 'block';
+        return;
+      }
+      document.querySelector('#v-hinne').style.display = 'none';
+      oppilased[Number(valik.value)].grades.push(hinne);
+      document.querySelector('#hinneSisend').value = '';
+      salvesta();
+      kuva();
+    });
+
+    document.querySelector('#uusNimi').addEventListener('keydown', function(e) { if (e.key === 'Enter') document.querySelector('#lisaOppilane').click(); });
+    document.querySelector('#hinneSisend').addEventListener('keydown', function(e) { if (e.key === 'Enter') document.querySelector('#lisaHinne').click(); });
+
+    laadiFailist();
+  </script>
+</body>
+</html>

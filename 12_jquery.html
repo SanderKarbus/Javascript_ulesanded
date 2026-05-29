@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>12. jQuery võrdlus</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; max-width: 700px; margin: 40px auto; padding: 20px; }
+    h1 { text-align: center; }
+    .veerud { display: flex; gap: 20px; }
+    .veerg { flex: 1; padding: 15px; border-radius: 8px; }
+    .vanilla { background: #eaf2f8; }
+    .jquery { background: #fef9e7; }
+    h2 { text-align: center; margin-top: 0; }
+    .kast { padding: 20px; margin: 15px 0; background: white; border-radius: 6px; text-align: center; transition: all 0.4s; }
+    button { padding: 8px 16px; margin: 4px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    .vanilla button { background: #3498db; color: white; }
+    .vanilla button:hover { background: #2980b9; }
+    .jquery button { background: #e67e22; color: white; }
+    .jquery button:hover { background: #d35400; }
+    .peidetud { display: none; }
+    .vaike { font-size: 14px; padding: 10px; }
+    .vaike img { width: 40px; }
+    .tagasi { display: block; text-align: center; margin-top: 25px; color: #3498db; text-decoration: none; }
+    .dm { position:fixed;top:12px;right:12px;z-index:999;padding:6px 14px;border:2px solid #3498db;background:#fff;color:#3498db;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:0.2s; }
+    .dm:hover { background:#3498db;color:#fff; }
+    body.dark { background:#1a1a2e!important;color:#fff!important; }
+    body.dark .dm { border-color:#85c1e9;color:#85c1e9;background:transparent; }
+    body.dark .dm:hover { background:#85c1e9;color:#1a1a2e; }
+    body.dark input,body.dark select,body.dark textarea,body.dark button:not(.dm) { background:#2a2a3e!important;color:#fff!important;border-color:#666!important; }
+    body.dark th { background:#0d0d1a!important;color:#e8e8f0!important; }
+    body.dark td,body.dark table,body.dark tr { border-color:#444!important; }
+    body.dark a.tagasi { color:#85c1e9!important; }
+    body.dark .kast { background:rgba(255,255,255,0.05)!important; }
+    body.dark .vanilla { background:rgba(133,193,233,0.1)!important; }
+    body.dark .jquery { background:rgba(243,156,18,0.1)!important; }
+  </style>
+</head>
+<body>
+  <h1>Vanilla JS vs jQuery</h1>
+  <div class="veerud">
+    <div class="veerg vanilla">
+      <h2>Vanilla JS</h2>
+      <div class="kast" id="js-kast">👋 Tere, siin on tekst!</div>
+      <button id="js-peida">Peida</button>
+      <button id="js-naita">Näita</button>
+      <button id="js-animeeri">Animatsioon (suurus)</button>
+    </div>
+    <div class="veerg jquery">
+      <h2>jQuery</h2>
+      <div class="kast" id="jq-kast">👋 Tere, siin on tekst!</div>
+      <button id="jq-peida">Peida</button>
+      <button id="jq-naita">Näita</button>
+      <button id="jq-animeeri">Animatsioon (suurus)</button>
+    </div>
+  </div>
+  <button class="dm" id="dmToggle">🌙</button>
+  <a href="index.html" class="tagasi">← Tagasi</a>
+
+  <script>
+    (function(){var b=document.body;try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');if(s.teema==='tume')b.classList.add('dark');}catch(e){}document.getElementById('dmToggle').addEventListener('click',function(){b.classList.toggle('dark');try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');s.teema=b.classList.contains('dark')?'tume':'hele';localStorage.setItem('kujundus',JSON.stringify(s));}catch(e){}});})();
+  </script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    // Vanilla JS
+    document.querySelector('#js-peida').addEventListener('click', function() {
+      document.querySelector('#js-kast').classList.add('peidetud');
+    });
+    document.querySelector('#js-naita').addEventListener('click', function() {
+      document.querySelector('#js-kast').classList.remove('peidetud');
+    });
+    document.querySelector('#js-animeeri').addEventListener('click', function() {
+      var kast = document.querySelector('#js-kast');
+      kast.style.transition = 'all 0.4s';
+      if (kast.style.transform === 'scale(1.5)') {
+        kast.style.transform = 'scale(1)';
+      } else {
+        kast.style.transform = 'scale(1.5)';
+      }
+    });
+
+    // jQuery
+    $('#jq-peida').on('click', function() { $('#jq-kast').fadeOut(); });
+    $('#jq-naita').on('click', function() { $('#jq-kast').fadeIn(); });
+    $('#jq-animeeri').on('click', function() {
+      $('#jq-kast').animate({ fontSize: '+=10px' }, 400).animate({ fontSize: '-=10px' }, 400);
+    });
+  </script>
+</body>
+</html>

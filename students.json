@@ -1,0 +1,7 @@
+[
+  { "name": "Mari Maasikas", "grades": [5, 4, 5, 3] },
+  { "name": "Jüri Jõesaar", "grades": [3, 2, 4, 3] },
+  { "name": "Kati Kask", "grades": [5, 5, 4, 5] },
+  { "name": "Peeter Pärn", "grades": [2, 3, 2] },
+  { "name": "Anna Ader", "grades": [4, 5, 4, 4, 5] }
+]

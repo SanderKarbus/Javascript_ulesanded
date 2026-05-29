@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>9. Mini-ilmarakendus</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; max-width: 550px; margin: 40px auto; padding: 20px; text-align: center; }
+    .sisestus-ala { display: flex; gap: 6px; margin: 10px 0; align-items: center; justify-content: center; flex-wrap: wrap; }
+    .sisestus-ala input, .sisestus-ala select { padding: 10px 14px; font-size: 15px; border-radius: 6px; border: 1px solid #ccc; }
+    .sisestus-ala input { flex: 1; min-width: 160px; }
+    .sisestus-ala button { padding: 10px 18px; font-size: 15px; border: none; border-radius: 6px; cursor: pointer; background: #3498db; color: white; }
+    .sisestus-ala button:hover { background: #2980b9; }
+    #ilm { margin-top: 20px; padding: 25px; border-radius: 12px; display: none; }
+    #ilm .linn { font-size: 22px; font-weight: bold; }
+    #ilm .temp { font-size: 52px; margin: 8px 0; }
+    #ilm .seisund { font-size: 18px; }
+    #ilm .ikoon { font-size: 48px; }
+    #ilm .tuul { font-size: 13px; color: #666; margin-top: 4px; }
+    .laadimine { margin: 10px 0; color: #666; display: none; font-size: 14px; }
+    .vahe-pealkiri { font-size: 13px; color: #777; margin: 16px 0 4px 0; }
+    .tagasi { display: inline-block; margin-top: 25px; color: #3498db; text-decoration: none; }
+    .dm { position:fixed;top:12px;right:12px;z-index:999;padding:6px 14px;border:2px solid #3498db;background:#fff;color:#3498db;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:0.2s; }
+    .dm:hover { background:#3498db;color:#fff; }
+    body.dark { background:#1a1a2e!important;color:#fff!important; }
+    body.dark .dm { border-color:#85c1e9;color:#85c1e9;background:transparent; }
+    body.dark .dm:hover { background:#85c1e9;color:#1a1a2e; }
+    body.dark input,body.dark select,body.dark textarea,body.dark button:not(.dm) { background:#2a2a3e!important;color:#fff!important;border-color:#666!important; }
+    body.dark th { background:#0d0d1a!important;color:#e8e8f0!important; }
+    body.dark td,body.dark table,body.dark tr { border-color:#444!important; }
+    body.dark a.tagasi { color:#85c1e9!important; }
+    body.dark #ilm .tuul { color:#bbb!important; }
+    body.dark .laadimine { color:#bbb!important; }
+    body.dark .vahe-pealkiri { color:#999!important; }
+  </style>
+</head>
+<body>
+  <h1>Mini-ilmarakendus</h1>
+
+  <div class="sisestus-ala">
+    <input type="text" id="otsiLinn" placeholder="Sisesta linna nimi (nt: London, Tõrva, Riia...)" />
+    <button id="otsiNupp">🔍 Otsi</button>
+  </div>
+
+  <div class="vahe-pealkiri">või vali eelseatud linn</div>
+  <div class="sisestus-ala">
+    <select id="linnValik">
+      <option value="">— Vali linn —</option>
+    </select>
+    <button id="naitaValik">Näita ilma</button>
+  </div>
+
+  <div class="laadimine" id="laadimine">⏳ Laen ilmaandmeid...</div>
+  <div class="viga" id="viga"></div>
+
+  <div id="ilm">
+    <div class="ikoon" id="ilmaIkoon"></div>
+    <div class="linn" id="ilmaLinn"></div>
+    <div class="temp" id="ilmaTemp"></div>
+    <div class="seisund" id="ilmaSeisund"></div>
+    <div class="tuul" id="ilmaTuul"></div>
+  </div>
+
+  <button class="dm" id="dmToggle">🌙</button>
+  <a href="index.html" class="tagasi">← Tagasi</a>
+
+  <script>
+    (function(){var b=document.body;try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');if(s.teema==='tume')b.classList.add('dark');}catch(e){}document.getElementById('dmToggle').addEventListener('click',function(){b.classList.toggle('dark');try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');s.teema=b.classList.contains('dark')?'tume':'hele';localStorage.setItem('kujundus',JSON.stringify(s));}catch(e){}});})();
+  </script>
+  <script>
+    const eelseatud = [
+      { name: 'Tallinn', lat: 59.437, lon: 24.7536 },
+      { name: 'Tartu', lat: 58.3806, lon: 26.7251 },
+      { name: 'Narva', lat: 59.3772, lon: 28.1903 },
+      { name: 'Pärnu', lat: 58.3859, lon: 24.4964 },
+      { name: 'Tõrva', lat: 58.0067, lon: 25.9349 },
+      { name: 'Kuressaare', lat: 58.2522, lon: 22.4851 },
+      { name: 'Viljandi', lat: 58.3639, lon: 25.5964 },
+      { name: 'Rakvere', lat: 59.3464, lon: 26.3558 }
+    ];
+
+    const valik = document.querySelector('#linnValik');
+    const ilmDiv = document.querySelector('#ilm');
+    const laadimine = document.querySelector('#laadimine');
+    const veaDiv = document.querySelector('#viga');
+
+    eelseatud.forEach(function(l) {
+      var opt = document.createElement('option');
+      opt.value = l.name;
+      opt.textContent = l.name;
+      valik.appendChild(opt);
+    });
+
+    function ilmIkoon(kood) {
+      if (kood === 0) return '☀️';
+      if (kood <= 3) return '⛅';
+      if (kood <= 48) return '🌫️';
+      if (kood <= 57) return '🌦️';
+      if (kood <= 67) return '🌧️';
+      if (kood <= 77) return '❄️';
+      if (kood <= 86) return '🌨️';
+      return '⛈️';
+    }
+
+    function ilmSeisund(kood) {
+      var s = {
+        0: 'Selge', 1: 'Valdavalt selge', 2: 'Osaliselt pilves', 3: 'Pilves',
+        45: 'Udune', 48: 'Hall',
+        51: 'Kerge uduvihm', 53: 'Mõõdukas uduvihm', 55: 'Tugev uduvihm',
+        61: 'Kerge vihm', 63: 'Mõõdukas vihm', 65: 'Tugev vihm',
+        71: 'Kerge lumesadu', 73: 'Mõõdukas lumesadu', 75: 'Tugev lumesadu',
+        80: 'Hoovihm', 81: 'Mõõdukas hoovihm', 82: 'Tugev hoovihm',
+        95: 'Äike', 96: 'Rahe', 99: 'Tugev rahe'
+      };
+      return s[kood] || 'Pilves';
+    }
+
+    function naidaIlm(nimi, lat, lon) {
+      laadimine.style.display = 'block';
+      veaDiv.style.display = 'none';
+      ilmDiv.style.display = 'none';
+
+      var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat
+        + '&longitude=' + lon
+        + '&current_weather=true&timezone=auto';
+
+      fetch(url)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          laadimine.style.display = 'none';
+          var w = data.current_weather;
+          document.querySelector('#ilmaIkoon').textContent = ilmIkoon(w.weathercode);
+          document.querySelector('#ilmaLinn').textContent = nimi;
+          document.querySelector('#ilmaTemp').textContent = w.temperature + '°C';
+          document.querySelector('#ilmaSeisund').textContent = ilmSeisund(w.weathercode);
+          document.querySelector('#ilmaTuul').textContent = 'Tuul: ' + w.windspeed + ' km/h';
+          ilmDiv.style.display = 'block';
+        })
+        .catch(function() {
+          laadimine.style.display = 'none';
+          veaDiv.textContent = 'Ilmaandmete laadimine ebaõnnestus. Kontrolli internetiühendust või proovi hiljem.';
+          veaDiv.style.display = 'block';
+        });
+    }
+
+    document.querySelector('#naitaValik').addEventListener('click', function() {
+      var valitud = valik.value;
+      if (!valitud) return;
+      var linn = eelseatud.filter(function(l) { return l.name === valitud; })[0];
+      if (linn) naidaIlm(linn.name, linn.lat, linn.lon);
+    });
+
+    document.querySelector('#otsiNupp').addEventListener('click', function() {
+      var nimi = document.querySelector('#otsiLinn').value.trim();
+      if (nimi === '') return;
+
+      laadimine.style.display = 'block';
+      veaDiv.style.display = 'none';
+      ilmDiv.style.display = 'none';
+
+      var geoUrl = 'https://geocoding-api.open-meteo.com/v1/search?name='
+        + encodeURIComponent(nimi) + '&count=5&language=et&format=json';
+
+      fetch(geoUrl)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (!data.results || data.results.length === 0) {
+            laadimine.style.display = 'none';
+            veaDiv.textContent = 'Linna "' + nimi + '" ei leitud. Proovi teist nime.';
+            veaDiv.style.display = 'block';
+            return;
+          }
+
+          var tulemus = data.results[0];
+          var linnNimi = tulemus.name;
+          if (tulemus.country_code === 'EE') linnNimi += ', Eesti';
+          else if (tulemus.country) linnNimi += ', ' + tulemus.country;
+
+          naidaIlm(linnNimi, tulemus.latitude, tulemus.longitude);
+        })
+        .catch(function() {
+          laadimine.style.display = 'none';
+          veaDiv.textContent = 'Geokodeerimise päring ebaõnnestus. Kontrolli internetiühendust.';
+          veaDiv.style.display = 'block';
+        });
+    });
+
+    document.querySelector('#otsiLinn').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') document.querySelector('#otsiNupp').click();
+    });
+  </script>
+</body>
+</html>

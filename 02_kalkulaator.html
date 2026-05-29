@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>2. Lihtne kalkulaator</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; text-align: center; }
+    input, select { padding: 10px; font-size: 16px; margin: 6px; border-radius: 6px; border: 1px solid #ccc; width: 120px; }
+    select { width: auto; }
+    button { padding: 10px 24px; font-size: 16px; background: #e67e22; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #d35400; }
+    #tulemus { font-size: 28px; font-weight: bold; margin-top: 20px; padding: 15px; background: #fef9e7; border-radius: 8px; min-height: 40px; }
+    .viga { color: red; font-weight: normal; font-size: 16px; }
+    .tagasi { display: inline-block; margin-top: 30px; color: #3498db; text-decoration: none; }
+    .dm { position:fixed;top:12px;right:12px;z-index:999;padding:6px 14px;border:2px solid #3498db;background:#fff;color:#3498db;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:0.2s; }
+    .dm:hover { background:#3498db;color:#fff; }
+    body.dark { background:#1a1a2e!important;color:#fff!important; }
+    body.dark .dm { border-color:#85c1e9;color:#85c1e9;background:transparent; }
+    body.dark .dm:hover { background:#85c1e9;color:#1a1a2e; }
+    body.dark input,body.dark select,body.dark textarea,body.dark button:not(.dm) { background:#2a2a3e!important;color:#fff!important;border-color:#666!important; }
+    body.dark th { background:#0d0d1a!important;color:#e8e8f0!important; }
+    body.dark td,body.dark table,body.dark tr { border-color:#444!important; }
+    body.dark a.tagasi { color:#85c1e9!important; }
+    body.dark #tulemus { background:rgba(255,255,255,0.05)!important; }
+    body.dark select { background:#2a2a3e!important;color:#e8e8f0!important; }
+  </style>
+</head>
+<body>
+  <h1>Kalkulaator</h1>
+  <input type="number" id="arv1" placeholder="Esimene arv" />
+  <select id="tehe">
+    <option value="+">+</option>
+    <option value="-">−</option>
+    <option value="*">×</option>
+    <option value="/">÷</option>
+  </select>
+  <input type="number" id="arv2" placeholder="Teine arv" />
+  <br/>
+  <button id="arvutaNupp">Arvuta</button>
+  <div id="tulemus"></div>
+  <button class="dm" id="dmToggle">🌙</button>
+  <a href="index.html" class="tagasi">← Tagasi</a>
+
+  <script>
+    (function(){var b=document.body;try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');if(s.teema==='tume')b.classList.add('dark');}catch(e){}document.getElementById('dmToggle').addEventListener('click',function(){b.classList.toggle('dark');try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');s.teema=b.classList.contains('dark')?'tume':'hele';localStorage.setItem('kujundus',JSON.stringify(s));}catch(e){}});})();
+  </script>
+  <script>
+    const nupp = document.querySelector('#arvutaNupp');
+    const valjund = document.querySelector('#tulemus');
+
+    nupp.addEventListener('click', function() {
+      const a = Number(document.querySelector('#arv1').value);
+      const b = Number(document.querySelector('#arv2').value);
+      const tehe = document.querySelector('#tehe').value;
+
+      if (document.querySelector('#arv1').value === '' || document.querySelector('#arv2').value === '') {
+        valjund.innerHTML = '<span class="viga">Palun sisesta mõlemad arvud!</span>';
+        return;
+      }
+
+      let tulemus;
+      if (tehe === '+') tulemus = a + b;
+      else if (tehe === '-') tulemus = a - b;
+      else if (tehe === '*') tulemus = a * b;
+      else if (tehe === '/') {
+        if (b === 0) {
+          valjund.innerHTML = '<span class="viga">Nulliga jagamine pole lubatud!</span>';
+          return;
+        }
+        tulemus = a / b;
+      }
+      valjund.textContent = a + ' ' + tehe + ' ' + b + ' = ' + tulemus;
+    });
+  </script>
+</body>
+</html>

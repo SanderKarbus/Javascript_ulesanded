@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>10. AJAX-andmete laadimine</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; max-width: 750px; margin: 40px auto; padding: 20px; }
+    h1 { text-align: center; }
+    .nupud { text-align: center; margin: 15px 0; }
+    .nupud button { padding: 10px 24px; margin: 4px; font-size: 15px; border: none; border-radius: 6px; background: #3498db; color: white; cursor: pointer; }
+    .nupud button:hover { background: #2980b9; }
+    .nupud button.aktiivne { background: #2c3e50; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #ddd; }
+    th { background: #2c3e50; color: white; }
+    #laadimine { text-align: center; color: #666; margin: 20px 0; display: none; }
+    .staatus { text-align: center; font-size: 12px; margin: 8px 0; padding: 4px 12px; border-radius: 12px; display: inline-block; }
+    .staatus-srv { background: #d5f5e3; color: #27ae60; }
+    .staatus-loc { background: #d6eaf8; color: #2980b9; }
+    .staatus-konteiner { text-align: center; min-height: 24px; }
+    .tagasi { display: block; text-align: center; margin-top: 25px; color: #3498db; text-decoration: none; }
+    .dm { position:fixed;top:12px;right:12px;z-index:999;padding:6px 14px;border:2px solid #3498db;background:#fff;color:#3498db;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:0.2s; }
+    .dm:hover { background:#3498db;color:#fff; }
+    body.dark { background:#1a1a2e!important;color:#fff!important; }
+    body.dark .dm { border-color:#85c1e9;color:#85c1e9;background:transparent; }
+    body.dark .dm:hover { background:#85c1e9;color:#1a1a2e; }
+    body.dark input,body.dark select,body.dark textarea,body.dark button:not(.dm) { background:#2a2a3e!important;color:#fff!important;border-color:#666!important; }
+    body.dark th { background:#0d0d1a!important;color:#e8e8f0!important; }
+    body.dark td,body.dark table,body.dark tr { border-color:#444!important; }
+    body.dark a.tagasi { color:#85c1e9!important; }
+    body.dark .nupud button:not(.dm) { background:#2a2a3e!important;border-color:#85c1e9!important;color:#85c1e9!important; }
+    body.dark .nupud button.aktiivne { background:#85c1e9!important;color:#1a1a2e!important; }
+    body.dark .staatus-srv { background:rgba(46,204,113,0.2)!important;color:#2ecc71!important; }
+    body.dark .staatus-loc { background:rgba(133,193,233,0.2)!important;color:#85c1e9!important; }
+  </style>
+</head>
+<body>
+  <h1>AJAX-andmete laadimine</h1>
+  <div class="nupud">
+    <button data-type="kasutajad">Kasutajad</button>
+    <button data-type="tooted">Tooted</button>
+    <button data-type="uudised">Uudised</button>
+    <button data-type="raamatud">Raamatud</button>
+  </div>
+  <div class="staatus-konteiner" id="staatusKonteiner"></div>
+  <div id="laadimine">Laen andmeid...</div>
+  <div id="valjund"></div>
+  <button class="dm" id="dmToggle">🌙</button>
+  <a href="index.html" class="tagasi">← Tagasi</a>
+
+  <script>
+    (function(){var b=document.body;try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');if(s.teema==='tume')b.classList.add('dark');}catch(e){}document.getElementById('dmToggle').addEventListener('click',function(){b.classList.toggle('dark');try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');s.teema=b.classList.contains('dark')?'tume':'hele';localStorage.setItem('kujundus',JSON.stringify(s));}catch(e){}});})();
+  </script>
+  <script>
+    var koikAndmed = {
+      "kasutajad": [
+        { "id": 1, "nimi": "Mari Maasikas", "email": "mari@example.com", "roll": "õpilane" },
+        { "id": 2, "nimi": "Jüri Jõesaar", "email": "jyri@example.com", "roll": "õpetaja" },
+        { "id": 3, "nimi": "Kati Kask", "email": "kati@example.com", "roll": "õpilane" },
+        { "id": 4, "nimi": "Peeter Pärn", "email": "peeter@example.com", "roll": "administraator" }
+      ],
+      "tooted": [
+        { "id": 1, "nimi": "Sülearvuti", "hind": 899, "kategooria": "elektroonika" },
+        { "id": 2, "nimi": "Hiir", "hind": 25, "kategooria": "elektroonika" },
+        { "id": 3, "nimi": "Raamat", "hind": 15, "kategooria": "raamatud" },
+        { "id": 4, "nimi": "Jope", "hind": 59, "kategooria": "riided" }
+      ],
+      "uudised": [
+        { "id": 1, "pealkiri": "JavaScripti kursus algab", "kuupäev": "2026-05-01", "teema": "haridus" },
+        { "id": 2, "pealkiri": "Uus veebirakendus valmis", "kuupäev": "2026-05-05", "teema": "tehnoloogia" },
+        { "id": 3, "pealkiri": "Kevadkontsert tuleb", "kuupäev": "2026-05-10", "teema": "kultuur" }
+      ],
+      "raamatud": [
+        { "id": 1, "pealkiri": "JavaScript: The Good Parts", "autor": "Douglas Crockford", "aasta": 2008 },
+        { "id": 2, "pealkiri": "Eloquent JavaScript", "autor": "Marijn Haverbeke", "aasta": 2018 },
+        { "id": 3, "pealkiri": "You Don't Know JS", "autor": "Kyle Simpson", "aasta": 2015 }
+      ]
+    };
+
+    var aktiivneTyyp = 'kasutajad';
+    var andmeAllikas = 'kohalik';
+
+    const valjund = document.querySelector('#valjund');
+    const laadimine = document.querySelector('#laadimine');
+    const staatusKonteiner = document.querySelector('#staatusKonteiner');
+
+    function kuvaTabel(andmed) {
+      if (!andmed || andmed.length === 0) {
+        valjund.innerHTML = '<p style="text-align:center;color:#666;">Andmed puuduvad.</p>';
+        return;
+      }
+      var html = '<table><thead><tr>';
+      Object.keys(andmed[0]).forEach(function(key) {
+        html += '<th>' + key.charAt(0).toUpperCase() + key.slice(1) + '</th>';
+      });
+      html += '</tr></thead><tbody>';
+      andmed.forEach(function(r) {
+        html += '<tr>';
+        Object.values(r).forEach(function(v) {
+          html += '<td>' + v + '</td>';
+        });
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+      valjund.innerHTML = html;
+    }
+
+    function kuvaStaatus() {
+      var ikoon = andmeAllikas === 'server' ? '🖥️' : '💾';
+      var tekst = andmeAllikas === 'server'
+        ? 'Andmed laeti serverist (data.json)'
+        : 'Andmed laeti kohalikust JS-ist';
+      staatusKonteiner.innerHTML = '<span class="staatus ' + (andmeAllikas === 'server' ? 'staatus-srv' : 'staatus-loc') + '">' + ikoon + ' ' + tekst + '</span>';
+    }
+
+    function laadi(tyyp) {
+      aktiivneTyyp = tyyp;
+      laadimine.style.display = 'block';
+
+      document.querySelectorAll('.nupud button').forEach(function(b) {
+        b.classList.toggle('aktiivne', b.getAttribute('data-type') === tyyp);
+      });
+
+      fetch('data.json')
+        .then(function(r) {
+          if (!r.ok) throw new Error();
+          return r.json();
+        })
+        .then(function(data) {
+          andmeAllikas = 'server';
+          kuvaTabel(data[tyyp]);
+        })
+        .catch(function() {
+          andmeAllikas = 'kohalik';
+          kuvaTabel(koikAndmed[tyyp]);
+        })
+        .then(function() {
+          laadimine.style.display = 'none';
+          kuvaStaatus();
+        });
+    }
+
+    document.querySelectorAll('.nupud button').forEach(function(nupp) {
+      nupp.addEventListener('click', function() {
+        laadi(nupp.getAttribute('data-type'));
+      });
+    });
+
+    laadi('kasutajad');
+  </script>
+</body>
+</html>

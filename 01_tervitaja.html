@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>1. Tere, JavaScript</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; text-align: center; }
+    input, button { padding: 10px 16px; font-size: 16px; margin: 8px 4px; border-radius: 6px; border: 1px solid #ccc; }
+    button { background: #3498db; color: white; border: none; cursor: pointer; }
+    button:hover { background: #2980b9; }
+    #vastus { font-size: 24px; margin-top: 20px; padding: 15px; background: #f0f8ff; border-radius: 8px; min-height: 40px; }
+    .tagasi { display: inline-block; margin-top: 30px; color: #3498db; text-decoration: none; }
+    .dm { position:fixed;top:12px;right:12px;z-index:999;padding:6px 14px;border:2px solid #3498db;background:#fff;color:#3498db;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:0.2s; }
+    .dm:hover { background:#3498db;color:#fff; }
+    body.dark { background:#1a1a2e!important;color:#fff!important; }
+    body.dark .dm { border-color:#85c1e9;color:#85c1e9;background:transparent; }
+    body.dark .dm:hover { background:#85c1e9;color:#1a1a2e; }
+    body.dark input,body.dark select,body.dark textarea,body.dark button:not(.dm) { background:#2a2a3e!important;color:#fff!important;border-color:#666!important; }
+    body.dark th { background:#0d0d1a!important;color:#e8e8f0!important; }
+    body.dark td,body.dark table,body.dark tr { border-color:#444!important; }
+    body.dark a.tagasi { color:#85c1e9!important; }
+  </style>
+</head>
+<body>
+  <h1>Tere, JavaScript!</h1>
+  <input type="text" id="nimi" placeholder="Sisesta oma nimi" />
+  <button id="tervitaNupp">Tervita</button>
+  <div id="vastus"></div>
+  <button class="dm" id="dmToggle">🌙</button>
+  <a href="index.html" class="tagasi">← Tagasi</a>
+
+  <script>
+    (function(){var b=document.body;try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');if(s.teema==='tume')b.classList.add('dark');}catch(e){}document.getElementById('dmToggle').addEventListener('click',function(){b.classList.toggle('dark');try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');s.teema=b.classList.contains('dark')?'tume':'hele';localStorage.setItem('kujundus',JSON.stringify(s));}catch(e){}});})();
+  </script>
+  <script>
+    const nupp = document.querySelector('#tervitaNupp');
+    const valjund = document.querySelector('#vastus');
+    const sisend = document.querySelector('#nimi');
+
+    nupp.addEventListener('click', function() {
+      const nimi = sisend.value.trim();
+      if (nimi === '') {
+        valjund.textContent = 'Palun sisesta oma nimi!';
+        valjund.style.color = 'red';
+      } else {
+        valjund.textContent = 'Tere, ' + nimi + '!';
+        valjund.style.color = '#2c3e50';
+      }
+    });
+
+    sisend.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') nupp.click();
+    });
+  </script>
+</body>
+</html>

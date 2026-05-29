@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>5. Pildigalerii</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; max-width: 700px; margin: 40px auto; padding: 20px; text-align: center; }
+    #suurPilt { width: 100%; max-width: 600px; height: 350px; object-fit: cover; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); margin-bottom: 15px; background: #eee; }
+    .eelvaated { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .eelvaated img { width: 100px; height: 70px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 3px solid transparent; transition: 0.2s; }
+    .eelvaated img:hover { border-color: #3498db; transform: scale(1.05); }
+    .eelvaated img.aktiivne { border-color: #3498db; }
+    .nupud { margin-top: 15px; }
+    button { padding: 10px 24px; font-size: 16px; margin: 0 6px; border: none; border-radius: 6px; background: #3498db; color: white; cursor: pointer; }
+    button:hover { background: #2980b9; }
+    .tagasi { display: inline-block; margin-top: 25px; color: #3498db; text-decoration: none; }
+    .dm { position:fixed;top:12px;right:12px;z-index:999;padding:6px 14px;border:2px solid #3498db;background:#fff;color:#3498db;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:0.2s; }
+    .dm:hover { background:#3498db;color:#fff; }
+    body.dark { background:#1a1a2e!important;color:#fff!important; }
+    body.dark .dm { border-color:#85c1e9;color:#85c1e9;background:transparent; }
+    body.dark .dm:hover { background:#85c1e9;color:#1a1a2e; }
+    body.dark input,body.dark select,body.dark textarea,body.dark button:not(.dm) { background:#2a2a3e!important;color:#fff!important;border-color:#666!important; }
+    body.dark th { background:#0d0d1a!important;color:#e8e8f0!important; }
+    body.dark td,body.dark table,body.dark tr { border-color:#444!important; }
+    body.dark a.tagasi { color:#85c1e9!important; }
+    body.dark #suurPilt { background:#2a2a3e!important; }
+    body.dark .eelvaated img { border-color:#555!important; }
+    body.dark .eelvaated img.aktiivne { border-color:#85c1e9!important; }
+  </style>
+</head>
+<body>
+  <h1>Pildigalerii</h1>
+  <img id="suurPilt" src="" alt="Suur pilt" />
+  <div class="eelvaated" id="eelvaated"></div>
+  <div class="nupud">
+    <button id="eelmine">← Eelmine</button>
+    <button id="jargmine">Järgmine →</button>
+  </div>
+  <button class="dm" id="dmToggle">🌙</button>
+  <a href="index.html" class="tagasi">← Tagasi</a>
+
+  <script>
+    (function(){var b=document.body;try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');if(s.teema==='tume')b.classList.add('dark');}catch(e){}document.getElementById('dmToggle').addEventListener('click',function(){b.classList.toggle('dark');try{var s=JSON.parse(localStorage.getItem('kujundus')||'{}');s.teema=b.classList.contains('dark')?'tume':'hele';localStorage.setItem('kujundus',JSON.stringify(s));}catch(e){}});})();
+  </script>
+  <script>
+    const pildid = [
+      'https://picsum.photos/id/1015/600/350',
+      'https://picsum.photos/id/1016/600/350',
+      'https://picsum.photos/id/1018/600/350',
+      'https://picsum.photos/id/1020/600/350',
+      'https://picsum.photos/id/1024/600/350'
+    ];
+
+    let aktiivne = 0;
+    const suurPilt = document.querySelector('#suurPilt');
+    const eelvaatedDiv = document.querySelector('#eelvaated');
+
+    function kuvaPilt(index) {
+      aktiivne = index;
+      suurPilt.src = pildid[aktiivne];
+      document.querySelectorAll('.eelvaated img').forEach(function(img, i) {
+        img.className = i === aktiivne ? 'aktiivne' : '';
+      });
+    }
+
+    pildid.forEach(function(pilt, i) {
+      const img = document.createElement('img');
+      img.src = pilt.replace('600/350', '100/70');
+      img.alt = 'Pilt ' + (i + 1);
+      img.addEventListener('click', function() { kuvaPilt(i); });
+      eelvaatedDiv.appendChild(img);
+    });
+
+    kuvaPilt(0);
+
+    document.querySelector('#jargmine').addEventListener('click', function() {
+      kuvaPilt((aktiivne + 1) % pildid.length);
+    });
+
+    document.querySelector('#eelmine').addEventListener('click', function() {
+      kuvaPilt((aktiivne - 1 + pildid.length) % pildid.length);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <title>6. Taustavärvi ja kujunduse muutja</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; transition: background 0.4s, color 0.4s; }
+    .seaded { padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.12); transition: background 0.4s; }
+    h1 { text-align: center; margin-top: 0; }
+    .rida { margin: 16px 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .rida label { font-weight: 600; min-width: 100px; }
+    .teema-nupud { display: flex; gap: 8px; flex-wrap: wrap; }
+    .teema-nupp { padding: 10px 18px; border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-size: 14px; transition: all 0.2s; font-weight: 600; }
+    .teema-nupp:hover { transform: scale(1.05); }
+    .teema-nupp.aktiivne { border-color: #f39c12 !important; box-shadow: 0 0 0 2px #f39c12; }
+    .teema-hele { background: #ffffff; color: #1a1a2e; border-color: #ddd; }
+    .teema-tume { background: #1a1a2e; color: #fff; border-color: #333; }
+    .teema-sinine { background: #0d3b66; color: #e8f0fe; border-color: #1a5276; }
+    .teema-roheline { background: #145a32; color: #e8f8e8; border-color: #1e8449; }
+    .teema-kohv { background: #4e342e; color: #fbe9e0; border-color: #6d4c41; }
+    input[type="color"] { width: 50px; height: 40px; padding: 2px; border: 2px solid #ddd; border-radius: 6px; cursor: pointer; }
+    select { padding: 8px 12px; font-size: 15px; border-radius: 6px; border: 2px solid #ddd; background: white; color: #333; }
+    body.tume .seaded, body.sinine .seaded, body.roheline .seaded, body.kohv .seaded { background: rgba(0,0,0,0.35); }
+    body.tume select, body.sinine select, body.roheline select, body.kohv select { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.2); }
+    body.tume select option, body.sinine select option, body.roheline select option, body.kohv select option { background: #2c3e50; color: #fff; }
+    .tagasi { display: block; text-align: center; margin-top: 25px; color: inherit; opacity: 0.7; }
+    .tagasi:hover { opacity: 1; }
+    .eelvaade { margin-top: 15px; padding: 15px; border-radius: 8px; text-align: center; font-size: 16px; border: 1px dashed rgba(128,128,128,0.3); }
+  </style>
+</head>
+<body>
+  <div class="seaded">
+    <h1>Kujunduse seaded</h1>
+    <div class="rida">
+      <label>Teema:</label>
+      <div class="teema-nupud">
+        <button class="teema-nupp teema-hele aktiivne" data-teema="hele">🌞 Hele</button>
+        <button class="teema-nupp teema-tume" data-teema="tume">🌙 Tume</button>
+        <button class="teema-nupp teema-sinine" data-teema="sinine">🌊 Sinine</button>
+        <button class="teema-nupp teema-roheline" data-teema="roheline">🌿 Roheline</button>
+        <button class="teema-nupp teema-kohv" data-teema="kohv">☕ Kohv</button>
+      </div>
+    </div>
+    <div class="rida">
+      <label>Taustavärv:</label>
+      <input type="color" id="taustVar" value="#ffffff" />
+      <span id="varviNimi" style="font-size:13px;opacity:0.7;">#ffffff</span>
+    </div>
+    <div class="rida">
+      <label>Fondi suurus:</label>
+      <select id="fondiSuurus">
+        <option value="14px">Väike (14px)</option>
+        <option value="16px" selected>Tavaline (16px)</option>
+        <option value="20px">Suur (20px)</option>
+        <option value="24px">Väga suur (24px)</option>
+      </select>
+    </div>
+    <div class="eelvaade" id="eelvaade">Eelvaade: siin näeb välja sinu valitud kujundus</div>
+  </div>
+  <a href="index.html" class="tagasi">← Tagasi</a>
+
+  <script>
+    var teemad = {
+      hele:     { bg: '#ffffff', color: '#1a1a2e' },
+      tume:     { bg: '#1a1a2e', color: '#fff' },
+      sinine:   { bg: '#0d3b66', color: '#e8f0fe' },
+      roheline: { bg: '#145a32', color: '#e8f8e8' },
+      kohv:     { bg: '#4e342e', color: '#fbe9e0' }
+    };
+
+    function salvesta() {
+      var seaded = {
+        teema: document.body.className,
+        taust: document.querySelector('#taustVar').value,
+        font: document.querySelector('#fondiSuurus').value
+      };
+      localStorage.setItem('kujundus', JSON.stringify(seaded));
+    }
+
+    function rakendaTeema(teema) {
+      document.body.className = teema;
+      var t = teemad[teema];
+      if (t) {
+        document.body.style.background = t.bg;
+        document.body.style.color = t.color;
+      }
+      document.querySelectorAll('.teema-nupp').forEach(function(b) {
+        b.classList.toggle('aktiivne', b.getAttribute('data-teema') === teema);
+      });
+      document.querySelector('#eelvaade').style.background = t ? t.bg : '#fff';
+      document.querySelector('#eelvaade').style.color = t ? t.color : '#333';
+      salvesta();
+    }
+
+    function laadi() {
+      var info = localStorage.getItem('kujundus');
+      if (!info) return;
+      try {
+        var s = JSON.parse(info);
+        rakendaTeema(s.teema || 'hele');
+        document.querySelector('#taustVar').value = s.taust || '#ffffff';
+        document.querySelector('#fondiSuurus').value = s.font || '16px';
+        document.body.style.fontSize = s.font || '16px';
+        document.querySelector('#varviNimi').textContent = s.taust || '#ffffff';
+      } catch(e) {}
+    }
+
+    document.querySelectorAll('.teema-nupp').forEach(function(nupp) {
+      nupp.addEventListener('click', function() {
+        rakendaTeema(nupp.getAttribute('data-teema'));
+      });
+    });
+
+    document.querySelector('#taustVar').addEventListener('input', function() {
+      document.querySelector('#varviNimi').textContent = this.value;
+      var akt = document.querySelector('.teema-nupp.aktiivne');
+      if (akt && akt.getAttribute('data-teema') === 'hele') {
+        document.body.style.background = this.value;
+        document.querySelector('#eelvaade').style.background = this.value;
+      }
+      salvesta();
+    });
+
+    document.querySelector('#fondiSuurus').addEventListener('change', function() {
+      document.body.style.fontSize = this.value;
+      salvesta();
+    });
+
+    laadi();
+  </script>
+</body>
+</html>

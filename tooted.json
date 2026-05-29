@@ -1,0 +1,12 @@
+[
+  { "id": 1, "nimi": "Sülearvuti", "hind": 899, "kategooria": "elektroonika" },
+  { "id": 2, "nimi": "Hiir", "hind": 25, "kategooria": "elektroonika" },
+  { "id": 3, "nimi": "Klaviatuur", "hind": 45, "kategooria": "elektroonika" },
+  { "id": 4, "nimi": "Monitor", "hind": 299, "kategooria": "elektroonika" },
+  { "id": 5, "nimi": "JavaScript raamat", "hind": 35, "kategooria": "raamatud" },
+  { "id": 6, "nimi": "HTML ja CSS raamat", "hind": 28, "kategooria": "raamatud" },
+  { "id": 7, "nimi": "T-särk", "hind": 19, "kategooria": "riided" },
+  { "id": 8, "nimi": "Jope", "hind": 59, "kategooria": "riided" },
+  { "id": 9, "nimi": "Müts", "hind": 12, "kategooria": "riided" },
+  { "id": 10, "nimi": "Kõrvaklapid", "hind": 89, "kategooria": "elektroonika" }
+]
